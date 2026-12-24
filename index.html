@@ -4,21 +4,29 @@
     <meta name="robots" content="noindex, nofollow" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1b1a17" />
+    <meta name="theme-color" content="#4b3c35" />
     <link rel="icon" type="image/png" href="./assets/favicon-OK8Z-v8j.png" />
     <link rel="apple-touch-icon" href="./assets/icono-inicio-C1yrOtQJ.png" />
     <meta name="apple-mobile-web-app-title" content="Hookthrone" />
     <title>Hookthrone · demo</title>
-    <script type="module" crossorigin src="./assets/index-MSw9V0wf.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-C33-sxgP.css">
+    <script type="module" crossorigin src="./assets/index-DbR4rez7.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-WR_29OH9.css">
   </head>
-  <body>
+  <body class="cargando">
     <header class="barra-sup">
       <strong class="marca-juego">⚔️ HOOKTHRONE</strong>
       <span class="sub nota-dev">demo sin cadena · motor real v0.2</span>
       <div id="selector-pj" class="selector-pj" role="group" aria-label="Elegir personaje"></div>
     </header>
-    <main id="app"></main>
+    <main id="app">
+      <!-- F-191: lo que se ve mientras baja el juego (1,6 MB). La primera pantalla lo sustituye entero; .cargando la quita src/main.ts. -->
+      <div class="arranque" role="status">
+        <div class="rotulo-arranque" role="img" aria-label="Hookthrone"></div>
+        <div class="escena-dibujo" aria-hidden="true"></div>
+        <p>El Cronista abre el libro<span class="puntos" aria-hidden="true"></span></p>
+        <p class="tarda">Está tardando más de lo normal. Si sigue así, recarga la página.</p>
+      </div>
+    </main>
     <nav class="pestanas" id="pestanas">
       <!-- F-111 (Vacas, 9-dic: «que solo sean 6 pestañas»): siempre 6, también con el 🔧. Cámara y Replay no tienen
            pestaña: se abren solas (al mandar la expedición, al volver y desde el Diario). Bots solo con ?dev=1 (src/main.ts). -->
