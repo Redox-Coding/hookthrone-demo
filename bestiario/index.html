@@ -150,6 +150,7 @@
   .pregunta .num { color:var(--mute); font-weight:400; }
   .dicho-ya { border-left:3px solid var(--si); padding:.1rem 0 .1rem .8rem; margin-top:.8rem; }
   .dicho-ya p { margin:.15rem 0 0; }
+  .evento > .senal { float:right; width:96px; height:96px; margin:0 0 .4rem .8rem; image-rendering:pixelated; }
   .evento > blockquote { margin:.6rem 0; padding-left:.8rem; border-left:3px solid var(--line); color:var(--mute); }
   .tres { display:grid; grid-template-columns:repeat(3, 1fr); gap:.45rem; margin-top:.8rem; }
   .tres button { background:var(--panel); border:2px solid var(--line); border-radius:9px; min-height:54px; padding:.35rem; line-height:1.2; }
@@ -414,7 +415,7 @@ const porElegir = () => D.eventos.lista.filter((x) => x.estado === 'mio');
 function htmlEvento(x) {
   const v = votos[x.id] ?? {}, i = x.idea && (ideaDe(x.idea) ?? D.inventos.find((y) => y.id === x.idea));
   return `<article class="idea evento" data-idea="${x.id}"><span class="chapa">${EVEST[x.estado].join(' ')}</span>${x.notas ? `<span class="chapa nota" title="Un revisor como jugador y otro como sistema">⭐ ${x.notas.map((n) => String(n).replace('.', ',')).join(' y ')}</span>` : ''}
-    <h3>${x.emoji} ${esc(x.nombre)}</h3>${x.suyo ? `<blockquote>Vacas: «${esc(x.suyo)}»</blockquote>` : ''}<p class="f-meta">⏳ ${esc(x.dura)}${x.nivel ? ` · desde nivel ${esc(x.nivel)}` : ' · para todos'}</p><p>${esc(x.pasa)}</p>
+    ${x.senal ? `<img class="senal" src="data:image/png;base64,${x.senal}" width="96" height="96" alt="">` : ''}<h3>${x.senal ? '' : `${x.emoji} `}${esc(x.nombre)}</h3>${x.suyo ? `<blockquote>Vacas: «${esc(x.suyo)}»</blockquote>` : ''}<p class="f-meta">⏳ ${esc(x.dura)}${x.nivel ? ` · desde nivel ${esc(x.nivel)}` : ' · para todos'}</p><p>${esc(x.pasa)}</p>
     <p><b>Qué haces:</b> ${esc(x.haces)}</p><p><b>Qué sacas:</b> ${esc(x.ganas)}</p>${x.dice ? `<blockquote>El Cronista: «${esc(x.dice)}»</blockquote>` : ''}${x.programar ? `<p class="f-meta">🔧 ${esc(x.programar)}</p>` : ''}
     ${i ? desarrollo(i) : ''}
     ${x.fichas ? `<h4>🍄 Los nueve hijos, y su madre</h4><p class="f-meta">Toca uno para leerlo y votarlo.</p>${tiraFichas(fichasDe(x))}` : ''}
