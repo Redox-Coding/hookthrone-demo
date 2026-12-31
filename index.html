@@ -9,6 +9,56 @@
     <link rel="apple-touch-icon" href="./assets/icono-inicio-C1yrOtQJ.png" />
     <meta name="apple-mobile-web-app-title" content="Hookthrone" />
     <title>Hookthrone · demo</title>
+    <!-- 31-dic (Redox, en el móvil: «la partida no arrancaba»): si la conexión se corta mientras baja el juego, la portada se quedaba puesta para siempre, y sin la
+         hoja de estilos salía a medio vestir. Va aquí dentro, antes que lo demás y en JavaScript de siempre: tiene que funcionar cuando lo otro no llega.
+         Pide por su cuenta el fichero que ha faltado y, cuando llega (o si ya no existe: hay otra versión), vuelve a cargar solo. A la tercera en dos minutos lo dice y
+         deja un botón. La partida no se toca. -->
+    <script>
+      (function () {
+        var CLAVE = 'hk_reintentos', puesto = false;
+        function arranco() { return document.body && !document.querySelector('.arranque'); }
+        function veces(suma) {
+          try {
+            var v = JSON.parse(sessionStorage.getItem(CLAVE) || 'null'), ya = Date.now();
+            if (!v || ya - v.t > 120000 || ya < v.t) v = { t: ya, n: 0 };
+            if (suma) { v.n++; sessionStorage.setItem(CLAVE, JSON.stringify(v)); }
+            return v.n;
+          } catch (e) { return suma ? 3 : 0; } // sin memoria no se sabe cuántas van: que lo diga el botón
+        }
+        function decir(texto, boton) {
+          var d = document.getElementById('no-llega');
+          if (!d) {
+            d = document.createElement('div'); d.id = 'no-llega'; d.setAttribute('role', 'alert');
+            d.style.cssText = 'position:fixed;left:0;right:0;top:0;bottom:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:#15141b;color:#f3e9d2;font:600 19px/1.45 "Pixelify Sans",system-ui,sans-serif;text-align:center';
+            document.body.appendChild(d);
+          }
+          d.innerHTML = '<p style="margin:0 0 18px;max-width:30em">' + texto + '</p>' + (boton ? '<button type="button" style="font:inherit;padding:12px 20px;min-height:48px;background:#c9a24a;color:#1e1710;border:0">Volver a cargar</button>' : '');
+          if (boton) d.querySelector('button').onclick = function () { try { sessionStorage.removeItem(CLAVE); } catch (e) {} location.reload(); };
+        }
+        // 'reload': lo baja de nuevo y lo deja guardado, así que al recargar ya no hay que bajarlo otra vez.
+        function esperar(u, otra) {
+          fetch(u, { cache: 'reload' }).then(function (r) {
+            if (!r.ok && (otra || r.status !== 404)) throw r;
+            return r.blob().then(function () { veces(true); location.reload(); });
+          }).catch(function () { setTimeout(function () { esperar(u, otra); }, otra ? 10000 : 3000); });
+        }
+        function noLlega(u) {
+          if (puesto) return;
+          puesto = true;
+          if (!document.body) return addEventListener('DOMContentLoaded', function () { puesto = false; noLlega(u); });
+          var otra = veces() >= 3;
+          decir(otra ? 'El juego no termina de llegar. Mira si tienes conexión y vuelve a cargarlo. Tu partida sigue guardada.' : 'El juego no ha llegado entero. Sigue solo en cuanto haya conexión.', otra);
+          setTimeout(function () { esperar(u, otra); }, 1500);
+        }
+        addEventListener('error', function (e) {
+          var t = e.target, mio = /\/assets\//.test((t && (t.src || t.href)) || e.filename || ''); // el navegador de dentro de otra aplicación mete los suyos, y fallan
+          if (!mio) return;
+          if (t.tagName === 'SCRIPT' && !arranco() || t.tagName === 'LINK' && t.rel === 'stylesheet') return noLlega(t.src || t.href);
+          // Ha llegado entero, pero falla antes de pintar nada (un navegador muy viejo): recargar solo no lo arregla.
+          if (t === window) setTimeout(function () { if (!arranco() && !puesto) { puesto = true; decir('El juego no ha podido abrirse en este navegador. Prueba a cargarlo otra vez o a actualizar el móvil. Tu partida sigue guardada.', true); } }, 8000);
+        }, true);
+      })();
+    </script>
     <!-- F-191: la tarjeta que sale al pegar el enlace en Telegram. La imagen tiene que ir con su dirección entera y con nombre fijo
          (public/assets/, dibujada por arte/nuevo/escenas/tarjeta_compartir.py). La frase es la de docs/GUIA-2-MINUTOS.md. -->
     <meta name="description" content="Tienes un aventurero con una sola vida. Tú le das una orden y él sale solo." />
@@ -21,8 +71,8 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Un goblin, una elfa, un enano y un humano junto al fuego, con un castillo al fondo" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="module" crossorigin src="./assets/index-BGF5I-qV.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BI8joGwB.css">
+    <script type="module" crossorigin src="./assets/index-DGCVNw_J.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B2AiEnAp.css">
   </head>
   <body class="cargando">
     <header class="barra-sup">
@@ -36,7 +86,7 @@
         <div class="rotulo-arranque" role="img" aria-label="Hookthrone"></div>
         <div class="escena-dibujo" aria-hidden="true"></div>
         <p>El Cronista abre el libro<span class="puntos" aria-hidden="true"></span></p>
-        <p class="tarda">Está tardando más de lo normal. Si sigue así, recarga la página.</p>
+        <p class="tarda">Está tardando más de lo normal. <button type="button" onclick="location.reload()">Volver a cargar</button></p>
       </div>
     </main>
     <nav class="pestanas" id="pestanas">
