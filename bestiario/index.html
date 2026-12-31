@@ -525,10 +525,15 @@ function cuenta() {
 }
 const bloque = (t, x) => (x ? `<h3>${t}</h3><p>${esc(x)}</p>` : '');
 const frases = (t, l) => (l?.length ? `<h3>${t}</h3><ul>${l.map((x) => `<li>«${esc(x)}»</li>`).join('')}</ul>` : '');
+/** J-01: con qué se le gana, con qué no y qué hacer. Las cifras, de la medida de R (bestiario/fichas_jefes.py). */
+function planJefe(p) {
+  return `<h3>🏆 La mejor manera de ganarle</h3><p><b>Llevad ${esc(p.lleva)}.</b> Dejad en casa ${esc(p.deja)}.</p><p>${esc(p.haz)}</p>
+  <p class="f-meta">De cada 100 peleas, cuántas ganan tres de su nivel, con la vida entera, sin conjunto y con la misma arma los tres:</p><dl class="datos">${p.cifras.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`;
+}
 /** Jefes, minijefes e ideas (Vacas, 26-dic): cómo pelea, su historia, dónde está y qué te da. */
 function fichaCombate(f, sitios, zonas) {
   const da = [f.premio && [...f.premio], f.titulo && [`Título: ${f.titulo[0]}`, f.titulo[1]], f.suelta && ['Materiales', f.suelta.join(', ')]].filter(Boolean);
-  return `${bloque('⚔️ Cómo pelea', f.pelea)}${f.pregunta ? `<p class="piensa"><b>Antes de ir:</b> ${esc(f.pregunta)}</p>` : ''}
+  return `${bloque('⚔️ Cómo pelea', f.pelea)}${f.pregunta ? `<p class="piensa"><b>Antes de ir:</b> ${esc(f.pregunta)}</p>` : ''}${f.plan ? planJefe(f.plan) : ''}
   <h3>📖 Su historia</h3><p>${esc(f.historia)}</p>${f.quiere ? `<p class="piensa"><b>Qué quiere:</b> ${esc(f.quiere)}</p>` : ''}
   <h3>📍 Dónde está</h3><p>${esc([sitios, zonas && zonas !== sitios ? zonas : '', f.nivel ? (/^\d/.test(f.nivel) ? `nivel ${f.nivel}` : `nivel: ${f.nivel.toLowerCase()}`) : ''].filter(Boolean).join(' · '))}</p>${f.pista ? `<p class="piensa"><b>La pista:</b> ${esc(f.pista)}</p>` : ''}
   <div class="da"><h3>🎁 Qué te da</h3>${f.icono ? `<div class="objeto">${dibujo(f.icono, 72, 72)}</div>` : ''}<dl>${da.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${f.premio_ya ? '' : '<p class="f-meta">Premio propuesto: falta programarlo y ajustar las cifras.</p>'}</div>
